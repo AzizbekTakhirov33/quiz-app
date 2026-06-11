@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:3000/api";
+const API_URL = "https://quiz-app-1r2u.onrender.com/api";
 
 const LANG_KEY = "AZRA_LANG";
 
