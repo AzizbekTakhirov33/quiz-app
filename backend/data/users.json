@@ -10,7 +10,8 @@
     "id": 2,
     "username": "azizbek",
     "password": "azizbek",
-    "role": "user"
+    "role": "admin",
+    "adminBy": "superadmin"
   },
   {
     "id": 3,
