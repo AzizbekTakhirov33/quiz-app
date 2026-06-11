@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Azra-Quiz</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">Azra-Quiz</div>
+    <div class="spacer"></div>
+
+    <button class="mobile-menu-btn" type="button" onclick="toggleMobileMenu()">
+      ☰ Меню
+    </button>
+
+    <div id="userbox" class="userbox hide">
+      <span id="user-label"></span>
+
+      <div class="lang-dropdown" id="lang-dropdown">
+        <button class="lang-btn" type="button" onclick="toggleLangMenu()">
+          <span id="lang-current">Русский</span>
+          <span class="lang-arrow">▾</span>
+        </button>
+
+        <div class="lang-menu hide" id="lang-menu">
+          <button type="button" onclick="setLanguage('ru')">Русский</button>
+          <button type="button" onclick="setLanguage('en')">English</button>
+          <button type="button" onclick="setLanguage('uz')">O‘zbek</button>
+        </div>
+      </div>
+
+      <button class="btn ghost sm" onclick="openSchedule()">Расписание</button>
+      <button class="btn ghost sm" id="btn-admin" onclick="openAdmin()">Панель управления</button>
+      <button class="btn ghost sm" onclick="logout()">Выйти</button>
+    </div>
+  </header>
+
+  <!-- ВХОД -->
+  <div class="panel custom-box" id="screen-login">
+    <h2>Добро пожаловать в Azra-Quiz</h2>
+    <p class="muted">Система тестирования студентов</p>
+
+    <div class="form">
+      <label>Логин</label>
+      <input id="login-username" type="text" placeholder="Введите логин" />
+
+      <label>Пароль</label>
+      <input id="login-password" type="password" placeholder="Введите пароль" />
+
+      <button class="btn" onclick="login()">Войти</button>
+      <p id="login-error" class="error"></p>
+    </div>
+  </div>
+
+  <!-- ГРУППЫ -->
+  <div class="panel custom-box hide" id="screen-groups">
+    <h2>Выбери группу</h2>
+    <div id="groups-list" class="grid"></div>
+  </div>
+
+  <!-- КУРСЫ -->
+  <div class="panel custom-box hide" id="screen-years">
+    <h2>Выбери курс</h2>
+    <div id="years-list" class="grid"></div>
+    <button class="btn ghost btn-back-space" onclick="goBackToGroups()">← К группам</button>
+  </div>
+
+  <!-- СЕМЕСТРЫ -->
+  <div class="panel custom-box hide" id="screen-sems">
+    <div class="crumbs" id="crumbs-sems"></div>
+    <h2>Выбери семестр</h2>
+    <div id="sems-list" class="grid"></div>
+    <button class="btn ghost btn-back-space" onclick="goBackToYears()">← К курсам</button>
+  </div>
+
+  <!-- ПРЕДМЕТЫ -->
+  <div class="panel custom-box hide" id="screen-subjects">
+    <div class="crumbs" id="crumbs-subj"></div>
+    <h2>Выбери предмет</h2>
+    <div id="subjects-list" class="grid"></div>
+    <button class="btn ghost btn-back-space" onclick="goBackToSems()">← К семестрам</button>
+  </div>
+
+  <!-- ПРЕДМЕТ -->
+  <div class="home-box custom-box hide" id="screen-home">
+    <div class="crumbs" id="crumbs-home"></div>
+
+    <div class="subject-head">
+      <div>
+        <h3 id="home-title">Предмет</h3>
+        <p>Всего вопросов: <span class="total-question">0</span></p>
+        <div id="subject-meta" class="meta"></div>
+      </div>
+    </div>
+
+    <div class="subject-actions">
+      <button class="btn" onclick="openQuestionsTemplate()">Шаблон вопросов</button>
+      <button class="btn ghost" onclick="startAllQuiz()">Все тесты</button>
+      <button class="btn ghost" onclick="startRealQuiz()">Реальный тест 25 вопросов</button>
+      <button class="btn ghost" onclick="goBackToSubjects()">← К предметам</button>
+    </div>
+  </div>
+
+  <!-- ШАБЛОН ВОПРОСОВ -->
+  <div class="panel custom-box hide" id="screen-template">
+    <div class="crumbs" id="crumbs-template"></div>
+
+    <div class="section-title">
+      <h2>Шаблон вопросов</h2>
+      <button class="btn ghost" onclick="goToHome()">← Назад</button>
+    </div>
+
+    <input
+      id="question-search"
+      class="search-input"
+      type="text"
+      placeholder="Поиск по вопросам..."
+      oninput="renderQuestionsTemplate()"
+    />
+
+    <div id="questions-template-list" class="questions-template-list"></div>
+  </div>
+
+  <!-- ТЕСТ -->
+  <div class="quiz-box custom-box hide" id="screen-quiz">
+    <div id="quiz-timer" class="quiz-timer hide">25:00</div>
+
+    <div class="question-number"></div>
+    <div class="question-text"></div>
+    <div class="option-container"></div>
+    <div class="solution-container"></div>
+
+    <div class="next-question-btn">
+      <button type="button" class="btn" id="btn-next" onclick="next()">Дальше</button>
+    </div>
+
+    <div class="answers-indicator"></div>
+  </div>
+
+  <!-- РЕЗУЛЬТАТ -->
+  <div class="result-box custom-box hide" id="screen-result">
+    <h1>Результат теста</h1>
+
+    <table>
+      <tr><td>Всего вопросов</td><td><span class="total-question"></span></td></tr>
+      <tr><td>Отвечено</td><td><span class="total-attempt"></span></td></tr>
+      <tr><td>Правильно</td><td><span class="total-correct"></span></td></tr>
+      <tr><td>Неправильно</td><td><span class="total-wrong"></span></td></tr>
+      <tr><td>Процент</td><td><span class="percentage"></span></td></tr>
+      <tr><td>Итог</td><td><span class="total-score"></span></td></tr>
+    </table>
+
+    <button type="button" class="btn" onclick="tryAgainQuiz()">Пройти снова</button>
+    <button type="button" class="btn ghost" onclick="goToHome()">К предмету</button>
+  </div>
+
+  <!-- РАСПИСАНИЕ ДЛЯ ПОЛЬЗОВАТЕЛЯ -->
+  <div class="panel custom-box hide" id="screen-schedule">
+    <div class="row" style="align-items:center; gap:8px;">
+      <h2 style="margin:0;">Расписание</h2>
+
+      <div class="schedule-controls">
+        <div class="nice-dropdown">
+          <button class="nice-dd-btn" type="button" onclick="toggleNiceMenu('schedule-group-menu')">
+            <span id="schedule-group-current">DI-R-23-1</span>
+            <span>▾</span>
+          </button>
+
+          <div class="nice-dd-menu hide" id="schedule-group-menu">
+            <button type="button" onclick="setScheduleGroup('DI-R-23-1')">DI-R-23-1</button>
+          </div>
+        </div>
+
+        <div class="nice-dropdown">
+          <button class="nice-dd-btn" type="button" onclick="toggleNiceMenu('schedule-shift-menu')">
+            <span id="schedule-shift-current">После обеда</span>
+            <span>▾</span>
+          </button>
+
+          <div class="nice-dd-menu hide" id="schedule-shift-menu">
+            <button type="button" onclick="setScheduleShift('morning')">До обеда</button>
+            <button type="button" onclick="setScheduleShift('afternoon')">После обеда</button>
+            <button type="button" onclick="setScheduleShift('evening')">Ночная смена</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="schedule-table" style="margin-top:18px;"></div>
+
+    <div class="row" style="margin-top:18px;">
+      <button class="btn ghost" onclick="closeSchedule()">← Назад</button>
+    </div>
+  </div>
+
+  <!-- ПАНЕЛЬ УПРАВЛЕНИЯ -->
+  <div class="panel custom-box hide" id="screen-admin">
+    <div class="admin-head">
+      <div>
+        <h2>Панель управления</h2>
+        <p class="muted">Управление пользователями, группами, учителями, предметами, тестами и расписанием.</p>
+      </div>
+
+      <button class="btn ghost" onclick="closeAdmin()">← Назад</button>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="btn ghost" onclick="showAdminTab('users')">Пользователи</button>
+      <button class="btn ghost" onclick="showAdminTab('groups')">Группы</button>
+      <button class="btn ghost" onclick="showAdminTab('teachers')">Учителя</button>
+      <button class="btn ghost" onclick="showAdminTab('subjects')">Предметы</button>
+      <button class="btn ghost" onclick="showAdminTab('tests')">Тесты</button>
+      <button class="btn ghost" onclick="showAdminTab('schedule')">Расписание</button>
+    </div>
+
+    <!-- ПОЛЬЗОВАТЕЛИ -->
+    <section class="admin-section" id="admin-tab-users">
+      <div class="section-title">
+        <h3>Пользователи</h3>
+        <button class="btn" onclick="toggleAdminForm('user-add-form')">+ Добавить</button>
+      </div>
+
+      <div class="admin-form-card hide" id="user-add-form">
+        <h4>Добавить пользователя</h4>
+
+        <div class="admin-form-grid">
+          <input id="new-username" type="text" placeholder="Логин" />
+          <input id="new-password" type="password" placeholder="Пароль" />
+
+          <select id="new-role">
+            <option value="user">Пользователь</option>
+            <option value="admin">Админ</option>
+          </select>
+
+          <button class="btn" onclick="adminAddUser()">Сохранить</button>
+        </div>
+
+        <p id="admin-msg" class="muted"></p>
+      </div>
+
+      <div class="table-wrap">
+        <div id="users-table" class="table admin-table"></div>
+      </div>
+    </section>
+
+    <!-- ГРУППЫ -->
+    <section class="admin-section hide" id="admin-tab-groups">
+      <div class="section-title">
+        <h3>Группы</h3>
+        <button class="btn" onclick="toggleAdminForm('group-add-form')">+ Добавить группу</button>
+      </div>
+
+      <div class="admin-form-card hide" id="group-add-form">
+        <h4>Добавить группу</h4>
+
+        <div class="admin-form-grid">
+          <input id="new-group-name" type="text" placeholder="Например: DI-R-23-1" />
+          <button class="btn" onclick="adminAddGroup()">Сохранить</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div id="groups-table" class="table"></div>
+      </div>
+    </section>
+
+    <!-- УЧИТЕЛЯ -->
+    <section class="admin-section hide" id="admin-tab-teachers">
+      <div class="section-title">
+        <h3>Учителя</h3>
+        <button class="btn" onclick="toggleAdminForm('teacher-add-form')">+ Добавить учителя</button>
+      </div>
+
+      <div class="admin-form-card hide" id="teacher-add-form">
+        <h4>Добавить учителя</h4>
+
+        <div class="admin-form-grid">
+          <input id="teacher-name" type="text" placeholder="Имя учителя" />
+          <input id="teacher-phone" type="text" placeholder="Телефон" />
+          <input id="teacher-username" type="text" placeholder="Telegram username" />
+          <button class="btn" onclick="adminAddTeacher()">Сохранить</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div id="teachers-table" class="table"></div>
+      </div>
+    </section>
+
+    <!-- ПРЕДМЕТЫ -->
+    <section class="admin-section hide" id="admin-tab-subjects">
+      <div class="section-title">
+        <h3>Предметы</h3>
+        <button class="btn" onclick="toggleAdminForm('subject-add-form')">+ Добавить предмет</button>
+      </div>
+
+      <div class="admin-form-card hide" id="subject-add-form">
+        <h4>Добавить предмет</h4>
+
+        <div class="admin-form-grid">
+          <select id="subject-course">
+            <option value="1 курс">1 курс</option>
+            <option value="2 курс">2 курс</option>
+            <option value="3 курс">3 курс</option>
+          </select>
+
+          <select id="subject-semester">
+            <option value="1 семестр">1 семестр</option>
+            <option value="2 семестр">2 семестр</option>
+            <option value="3 семестр">3 семестр</option>
+            <option value="4 семестр">4 семестр</option>
+            <option value="5 семестр">5 семестр</option>
+            <option value="6 семестр">6 семестр</option>
+          </select>
+
+          <input id="subject-name" type="text" placeholder="Название предмета" />
+
+          <select id="subject-teacher-select">
+            <option value="">Выбери учителя</option>
+          </select>
+
+          <button class="btn" onclick="adminAddSubject()">Сохранить</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div id="subjects-admin-table" class="table"></div>
+      </div>
+    </section>
+
+    <!-- ТЕСТЫ -->
+    <section class="admin-section hide" id="admin-tab-tests">
+      <div class="section-title">
+        <h3>Тесты</h3>
+
+        <div class="row" style="gap:8px;">
+          <button class="btn" onclick="openTestForm('question-add-form')">+ Добавить вопрос</button>
+          <button class="btn ghost" onclick="openTestForm('import-test-form')">Импорт Excel/Word</button>
+        </div>
+      </div>
+
+      <div class="admin-form-card hide" id="question-add-form">
+        <h4>Добавить вопрос</h4>
+
+        <div class="admin-form-grid">
+          <select id="question-subject-select">
+            <option value="">Выбери предмет</option>
+          </select>
+
+          <input id="question-quiz-id" type="hidden" />
+
+          <textarea id="question-text-input" placeholder="Текст вопроса"></textarea>
+
+          <input id="option-1" type="text" placeholder="Вариант 1" />
+          <input id="option-2" type="text" placeholder="Вариант 2" />
+          <input id="option-3" type="text" placeholder="Вариант 3" />
+          <input id="option-4" type="text" placeholder="Вариант 4" />
+
+          <select id="correct-answer">
+            <option value="0">Правильный ответ: 1</option>
+            <option value="1">Правильный ответ: 2</option>
+            <option value="2">Правильный ответ: 3</option>
+            <option value="3">Правильный ответ: 4</option>
+          </select>
+
+          <button class="btn" onclick="adminAddQuestion()">Сохранить вопрос</button>
+        </div>
+      </div>
+
+      <div class="admin-form-card hide" id="import-test-form">
+        <h4>Импорт тестов из Excel/Word</h4>
+
+        <div class="admin-form-grid">
+          <select id="import-subject-select">
+            <option value="">Выбери предмет</option>
+          </select>
+
+          <input id="test-import-file" type="file" accept=".xlsx,.xls,.doc,.docx" />
+
+          <button class="btn" onclick="adminImportTestFile()">Загрузить</button>
+        </div>
+
+        <p class="muted">Файл будет добавлен в выбранный предмет.</p>
+      </div>
+
+      <div class="table-wrap">
+        <div id="tests-table" class="table"></div>
+      </div>
+    </section>
+
+    <!-- РАСПИСАНИЕ -->
+    <section class="admin-section hide" id="admin-tab-schedule">
+      <div class="section-title">
+        <h3>Расписание</h3>
+        <button class="btn" onclick="toggleAdminForm('schedule-add-form')">+ Добавить пару</button>
+      </div>
+
+      <div class="admin-form-card hide" id="schedule-add-form">
+        <h4>Добавить пару</h4>
+
+        <div class="admin-form-grid">
+          <select id="schedule-admin-group">
+            <option value="DI-R-23-1">DI-R-23-1</option>
+          </select>
+
+          <select id="schedule-day">
+            <option value="Dushanba">Dushanba</option>
+            <option value="Seshanba">Seshanba</option>
+            <option value="Chorshanba">Chorshanba</option>
+            <option value="Payshanba">Payshanba</option>
+            <option value="Juma">Juma</option>
+            <option value="Shanba">Shanba</option>
+          </select>
+
+          <select id="schedule-time">
+            <option value="">Выбери время</option>
+          </select>
+
+          <input id="schedule-subject" type="text" placeholder="Предмет" />
+
+          <select id="schedule-teacher-select">
+            <option value="">Выбери учителя</option>
+          </select>
+
+          <input id="schedule-room" type="text" placeholder="Аудитория" />
+
+          <button class="btn" onclick="adminAddScheduleLesson()">Сохранить</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div id="schedule-admin-table" class="table"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="question.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
