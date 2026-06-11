@@ -11,6 +11,8 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
+app.use(express.static(path.join(__dirname, "../frontend")));
+
 const dataDir = path.join(__dirname, "data");
 const uploadDir = path.join(__dirname, "uploads");
 
@@ -595,6 +597,10 @@ app.post("/api/import-excel", upload.single("file"), (req, res) => {
 
 app.get("/health", (req, res) => {
   res.json({ ok: true, app: "Azra-Quiz" });
+});
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "../frontend/index.html"));
 });
 
 app.listen(PORT, () => {
