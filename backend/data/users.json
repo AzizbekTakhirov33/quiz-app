@@ -4,22 +4,84 @@
     "username": "aziz",
     "password": "12345",
     "role": "superadmin",
-    "name": "Азиз"
-  },
-  {
-    "id": 3,
-    "username": "student",
-    "password": "1111",
-    "role": "admin",
-    "name": "Студент",
     "adminBy": "superadmin"
   },
   {
-    "id": 1781138890771,
-    "username": "admin",
-    "password": "admin123",
-    "role": "admin",
-    "adminBy": "superadmin",
-    "name": "admin"
+    "id": 2,
+    "username": "azizbek",
+    "password": "azizbek",
+    "role": "user"
+  },
+  {
+    "id": 3,
+    "username": "sabit",
+    "password": "sabit",
+    "role": "user"
+  },
+  {
+    "id": 4,
+    "username": "joxongir",
+    "password": "joxongir",
+    "role": "user"
+  },
+  {
+    "id": 5,
+    "username": "shahzod",
+    "password": "shahzod",
+    "role": "user"
+  },
+  {
+    "id": 6,
+    "username": "yusuf",
+    "password": "yusuf",
+    "role": "user"
+  },
+  {
+    "id": 7,
+    "username": "shohruh",
+    "password": "shohruh",
+    "role": "user"
+  },
+  {
+    "id": 8,
+    "username": "azamat1",
+    "password": "azamat1",
+    "role": "user"
+  },
+  {
+    "id": 9,
+    "username": "dilibek",
+    "password": "dilibek",
+    "role": "user"
+  },
+  {
+    "id": 10,
+    "username": "javoh",
+    "password": "javoh",
+    "role": "user"
+  },
+  {
+    "id": 11,
+    "username": "bekzod",
+    "password": "bekzod",
+    "role": "user"
+  },
+  {
+    "id": 12,
+    "username": "abu",
+    "password": "abu",
+    "role": "user"
+  },
+  {
+    "id": 13,
+    "username": "bekhruz",
+    "password": "bekhruz",
+    "role": "user"
+  },
+  {
+    "id": 14,
+    "username": "rinat",
+    "password": "rinat",
+    "role": "user"
   }
 ]
